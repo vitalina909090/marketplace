@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/catalog.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/item-detail.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+
+      <a class="logo" onclick="navigate('#catalog')" style="cursor:pointer;text-decoration:none">
+        <div class="logo-icon"><i class="bi bi-bag-check"></i></div>
+        <span class="logo-text">Marketplace</span>
+      </a>
+
+      <nav class="header-nav">
+        <a class="nav-link active" data-view="catalog" onclick="navigate('#catalog')">
+          <i class="bi bi-grid"></i> Каталог
+        </a>
+        <a class="nav-link" data-view="profile" onclick="navigate('#profile')">
+          <i class="bi bi-person-circle"></i> Мой профиль
+        </a>
+      </nav>
+
+      <div class="header-right">
+        <button class="connect-btn" id="connectBtn">
+          <i class="bi bi-wallet2"></i>
+          <span>Подключить кошелёк</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="page-content">
+    <section class="hero-section catalog-only">
+      <h1 class="hero-title">Децентрализованный маркетплейс</h1>
+      <p class="hero-subtitle">Покупайте и продавайте товары напрямую через смарт-контракт - без посредников</p>
+    </section>
+
+    <section class="stats-section catalog-only">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-number" id="totalCount">0</div>
+          <div class="stat-label">Всего товаров</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="myActiveCount">0</div>
+          <div class="stat-label">Мои товары</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="mySoldCount">0</div>
+          <div class="stat-label">Продано</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="commissionCount">0%</div>
+          <div class="stat-label">Комиссия</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar-section catalog-only">
+      <input type="text" class="search-input" placeholder="Поиск по названию или автору..." />
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all"><i class="bi bi-grid"></i> Все</button>
+        <button class="filter-btn" data-filter="mine"><i class="bi bi-box"></i> Мои</button>
+        <button class="filter-btn" data-filter="sold"><i class="bi bi-check-circle"></i> Продано</button>
+        <button class="filter-btn" data-filter="archived"><i class="bi bi-archive"></i> Архив</button>
+        <button class="filter-btn" id="favFilterBtn"><i class="bi bi-heart"></i> Избранное</button>
+      </div>
+      <button class="create-btn" data-bs-toggle="modal" data-bs-target="#createItemModal">
+        <i class="bi bi-plus-lg"></i> Создать товар
+      </button>
+    </section>
+
+    <section class="items-section catalog-only">
+      <div class="filters-container mb-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-8">
+            <div class="category-pills" id="categoryFilters">
+              <button class="cat-pill active" data-category="all">Все</button>
+              <button class="cat-pill" data-category="Игры">Игры</button>
+              <button class="cat-pill" data-category="Музыка">Музыка</button>
+              <button class="cat-pill" data-category="Искусство">Искусство</button>
+              <button class="cat-pill" data-category="Другое">Другое</button>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="custom-dropdown" id="priceSortDropdown" data-target="priceSort">
+              <div class="custom-dropdown-selected">
+                <span>Сначала новые</span>
+                <i class="bi bi-chevron-down"></i>
+              </div>
+              <div class="custom-dropdown-list">
+                <div class="custom-dropdown-item" data-value="newest">Сначала новые</div>
+                <div class="custom-dropdown-item" data-value="cheap">Дешевле</div>
+                <div class="custom-dropdown-item" data-value="expensive">Дороже</div>
+              </div>
+            </div>
+            <select id="priceSort" style="display:none">
+              <option value="newest">Сначала новые</option>
+              <option value="cheap">Дешевле</option>
+              <option value="expensive">Дороже</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="items-grid" id="itemsGrid">
+        <div class="empty-state">
+          <i class="bi bi-box-seam empty-icon"></i>
+          <h4 class="empty-title">Нет товаров</h4>
+          <p class="empty-text">Подключите MetaMask чтобы начать работу</p>
+        </div>
+      </div>
+    </section>
+    <div id="app"></div>
+
+  </main>
+  <div class="modal fade" id="createItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Выставить товар на продажу</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="createItemForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label d-flex justify-content-between">
+                  <span>Название</span>
+                  <span class="char-counter" id="itemNameCounter">0 / 60</span>
+                </label>
+                <input type="text" class="form-control custom-input" id="itemName" maxlength="60" required
+                       oninput="document.getElementById('itemNameCounter').textContent=this.value.length+' / 60'">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Категория</label>
+                <div class="custom-dropdown" id="itemCategoryDropdown" data-target="itemCategory">
+                  <div class="custom-dropdown-selected">
+                    <span>Игры</span>
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                  <div class="custom-dropdown-list">
+                    <div class="custom-dropdown-item" data-value="Игры">Игры</div>
+                    <div class="custom-dropdown-item" data-value="Музыка">Музыка</div>
+                    <div class="custom-dropdown-item" data-value="Искусство">Искусство</div>
+                    <div class="custom-dropdown-item" data-value="Другое">Другое</div>
+                  </div>
+                </div>
+                <select id="itemCategory" style="display:none">
+                  <option value="Игры">Игры</option>
+                  <option value="Музыка">Музыка</option>
+                  <option value="Искусство">Искусство</option>
+                  <option value="Другое">Другое</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label d-flex justify-content-between">
+                  <span>Описание</span>
+                  <span class="char-counter" id="itemDescCounter">0 / 500</span>
+                </label>
+                <textarea class="form-control custom-input" id="itemDesc" rows="3" maxlength="500" required
+                          oninput="document.getElementById('itemDescCounter').textContent=this.value.length+' / 500'"></textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Главное изображение <span class="text-muted">(обязательно)</span></label>
+                <div class="file-upload-wrapper">
+                  <input type="file" id="itemFile" accept="image/*" required class="file-upload-input">
+                  <label for="itemFile" class="file-upload-label" id="fileLabelCreate">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <span id="fileNameDisplay">Нажмите, чтобы загрузить фото</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Дополнительные фото <span class="text-muted">(необязательно, до 5)</span></label>
+                <div class="file-upload-wrapper">
+                  <input type="file" id="itemExtraFiles" accept="image/*" multiple class="file-upload-input">
+                  <label for="itemExtraFiles" class="file-upload-label">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <span>Выбрать доп. фото</span>
+                  </label>
+                </div>
+                <div class="extra-previews mt-2" id="extraFilesPreview"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Отображение фото на карточке</label>
+                <div class="custom-dropdown" id="itemImageFitDropdown" data-target="itemImageFit">
+                  <div class="custom-dropdown-selected">
+                    <span>По умолчанию (обрезать)</span>
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                  <div class="custom-dropdown-list">
+                    <div class="custom-dropdown-item" data-value="cover">По умолчанию (обрезать)</div>
+                    <div class="custom-dropdown-item" data-value="contain">Вписать целиком</div>
+                    <div class="custom-dropdown-item" data-value="top">Обрезать сверху</div>
+                    <div class="custom-dropdown-item" data-value="bottom">Обрезать снизу</div>
+                  </div>
+                </div>
+                <select id="itemImageFit" style="display:none">
+                  <option value="cover">По умолчанию (обрезать)</option>
+                  <option value="contain">Вписать целиком</option>
+                  <option value="top">Обрезать сверху</option>
+                  <option value="bottom">Обрезать снизу</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Цена (ETH)</label>
+                <input type="number" step="0.0001" min="0.0001" class="form-control custom-input" id="itemPrice" required>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Секретный контент</label>
+                <div class="form-check form-switch mb-2">
+                  <input class="form-check-input" type="checkbox" id="secretIsLink">
+                  <label class="form-check-label" for="secretIsLink">Это ссылка</label>
+                </div>
+                <div id="secretInputContainer">
+                  <input type="text" class="form-control custom-input" id="secretDataValue" placeholder="Ключ или текст">
+                </div>
+
+                <small id="secretHint" class="text-muted"></small>
+              </div>
+
+              <div class="col-12">
+                <button type="submit" class="btn w-100 btn-submit-custom">
+                  <i class="bi bi-bag-check me-2"></i>Выставить на продажу
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Редактировать товар</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editItemForm">
+            <input type="hidden" id="editItemId">
+            <input type="hidden" id="editCategory">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label d-flex justify-content-between">
+                  <span>Название</span>
+                  <span class="char-counter" id="editNameCounter">0 / 60</span>
+                </label>
+                <input type="text" class="form-control custom-input" id="editName" maxlength="60" required
+                       oninput="document.getElementById('editNameCounter').textContent=this.value.length+' / 60'">
+              </div>
+              <div class="col-12">
+                <label class="form-label d-flex justify-content-between">
+                  <span>Описание</span>
+                  <span class="char-counter" id="editDescCounter">0 / 500</span>
+                </label>
+                <textarea class="form-control custom-input" id="editDesc" rows="3" maxlength="500" required
+                          oninput="document.getElementById('editDescCounter').textContent=this.value.length+' / 500'"></textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Главное фото <span class="text-muted">(оставьте пустым - останется текущее)</span></label>
+                <div class="file-upload-wrapper">
+                  <input type="file" id="editMainFile" accept="image/*" class="file-upload-input">
+                  <label for="editMainFile" class="file-upload-label" id="editMainLabel">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <span>Загрузить новое главное фото</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12" id="editExistingExtrasWrap">
+                <label class="form-label">Текущие доп. фото <span class="text-muted">(✕ - убрать)</span></label>
+                <div class="extra-previews" id="editExistingExtras"></div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Добавить новые доп. фото</label>
+                <div class="file-upload-wrapper">
+                  <input type="file" id="editExtraFiles" accept="image/*" multiple class="file-upload-input">
+                  <label for="editExtraFiles" class="file-upload-label">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <span>Выбрать доп. фото</span>
+                  </label>
+                </div>
+                <div class="extra-previews mt-2" id="editNewExtrasPreview"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Отображение фото</label>
+                <div class="custom-dropdown" id="editImageFitDropdown" data-target="editImageFit">
+                  <div class="custom-dropdown-selected">
+                    <span>По умолчанию (обрезать)</span>
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                  <div class="custom-dropdown-list">
+                    <div class="custom-dropdown-item" data-value="cover">По умолчанию (обрезать)</div>
+                    <div class="custom-dropdown-item" data-value="contain">Вписать целиком</div>
+                    <div class="custom-dropdown-item" data-value="top">Обрезать сверху</div>
+                    <div class="custom-dropdown-item" data-value="bottom">Обрезать снизу</div>
+                  </div>
+                </div>
+                <select id="editImageFit" style="display:none">
+                  <option value="cover">По умолчанию (обрезать)</option>
+                  <option value="contain">Вписать целиком</option>
+                  <option value="top">Обрезать сверху</option>
+                  <option value="bottom">Обрезать снизу</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Цена (ETH)</label>
+                <input type="number" step="0.0001" min="0.0001" class="form-control custom-input" id="editPrice" required>
+              </div>
+
+              <div class="col-12">
+                <button type="submit" class="btn w-100 btn-submit-custom">
+                  <i class="bi bi-check2 me-2"></i>Сохранить изменения
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Удаление товара</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Вы действительно хотите удалить этот товар?</p>
+          <div class="warning-box">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Это действие необратимо</span>
+          </div>
+          <input type="hidden" id="deleteItemId">
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-secondary w-100" data-bs-dismiss="modal">Отмена</button>
+            <button class="btn btn-danger w-100" id="confirmDeleteBtn">Удалить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="restoreItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-arrow-counterclockwise me-2"></i>Восстановить товар</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Вернуть товар обратно в продажу?</p>
+          <input type="hidden" id="restoreItemId">
+          <button class="btn w-100 btn-submit-custom mt-3" id="confirmRestoreBtn">Восстановить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <div class="modal fade" id="secretModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-3">
+            <div class="secret-icon-box"><i class="bi bi-unlock-fill"></i></div>
+            <h5 class="modal-title mb-0 text-green">Секретный контент</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted mb-3" style="font-size:13px">Доступно только вам как покупателю</p>
+          <div class="secret-value-box" id="secretValueBox"></div>
+          <button class="btn w-100 btn-submit-custom mt-3" onclick="copySecret()">
+            <i class="bi bi-clipboard me-2"></i>Скопировать
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+   <script src="js/config.js"></script>
+   <script src="js/utils.js"></script>
+   <script src="js/wallet.js"></script>
+   <script src="js/catalog.js"></script>
+   <script src="js/profile.js"></script>
+</body>
+</html>
